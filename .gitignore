@@ -4,5 +4,3 @@
 .vscode/launch.json
 .vscode/ipch
 
-# original full-size photos (the README uses images/readme/)
-images/IMG_*.jpg

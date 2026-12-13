@@ -18,8 +18,11 @@ Flash one with `pio run -e <env> -t upload` (see [Firmware](#firmware)).
 ### Bluetooth gamepad
 
 Pair it like any Bluetooth device ("ESP32 Gamepad"). The joystick is the X/Y axes,
-the buttons are 1-6 (A, B, X, Y, Select, Start). Works in games, gamepad testers and
+the buttons use the Android gamepad layout, so A, B, X, Y, Select and Start show up as
+themselves (on Windows/Linux they are buttons 1, 2, 4, 5, 11, 12). Works in games, gamepad testers and
 in the browser, e.g. TurboWarp's *Gamepad* extension for your own Scratch games.
+
+<img src="images/readme/gamepad_pc.gif" width="270"> ([full video](images/readme/gamepad_pc.mp4))
 
 ### ProtoBot remote
 
@@ -36,6 +39,8 @@ so it works with the official robot firmware.
 
 Switch it on and it scans for a ProtoBot nearby, connects and starts at slow speed.
 If the connection drops it reconnects by itself.
+
+<img src="images/readme/protobot_drive.gif" width="270"> ([full video](images/readme/protobot_drive.mp4))
 
 ### More ideas
 
@@ -76,12 +81,16 @@ and a generic LiPo it comes to about $20-25.
 **1. Controller board and charger.** Solder the LiPo BFF under the QT Py board with short
 headers, so they make one small stack.
 
-<img src="images/readme/01_qtpy_top.jpg" height="260"> <img src="images/readme/02_stack_side.jpg" height="260"> <img src="images/readme/04_lipo_bff.jpg" height="260">
+<img src="images/readme/01_qtpy_top.jpg" height="260"> <img src="images/readme/02_stack_side.jpg" height="260"> 
+
+**1.1 Remove the battery connector.** Desolder the battery connector to save space. Make sure not to rip off the battery terminal pads. Use a lot of solder.  
+
+<img src="images/readme/04_lipo_bff.jpg" height="260"> 
 
 **2. Battery.** Solder the battery wires straight onto the BFF battery pads (red = +,
-black = −). This saves the height of the connector.
-
-<img src="images/readme/05_battery_soldered.jpg" height="260"> <img src="images/readme/06_battery_soldered2.jpg" height="260">
+black = −). This saves the height of the connector. Cover the solder joints with hot glue
+so the wires can't break off or short.
+<img src="images/readme/05_battery_soldered.jpg" height="260"><img src="images/readme/06b_battery_glued.jpg" height="260">
 
 **3. Test before closing.** Plug the Gamepad QT into the QT Py STEMMA QT port, flash the
 firmware (below) and check that it drives the robot.
@@ -92,16 +101,16 @@ firmware (below) and check that it drives the robot.
 directly to the I2C pads on the back of the Gamepad QT (GND, 3V, SDA, SCL) and cover them
 with hot glue. The plug end stays in the QT Py.
 
-<img src="images/readme/08_cut_cable.jpg" height="320">
+<img src="images/readme/08_cut_cable.jpg" height="320"> <img src="images/readme/08b_cable_glued.jpg" height="320">
 
 **5. Into the case.** The battery and board stack go into the case, with the USB-C port
-in the side opening and the switch at the window in the back. Screw the Gamepad QT on top.
+in the side opening and the switch at the window in the back. Screw the Gamepad QT on top. Use hot glue to hold everything in place if needed. 
 
 <img src="images/readme/09_inside_case.jpg" height="300">
 
 **6. Done.**
-
-<img src="images/readme/10_finished_top.jpg" height="220"> <img src="images/readme/11_finished_back.jpg" height="220"> <img src="images/readme/14_usb_port.jpg" height="220">
+ 
+<img src="images/readme/10_finished_top.jpg" height="220"> <img src="images/readme/11_finished_back.jpg" height="220">
 
 The STEMMA QT port on the Gamepad QT stays free, so more I2C boards can be plugged in
 later (here a slide potentiometer):

@@ -2,7 +2,8 @@
 // on a PC, phone, tablet or in the browser (e.g. TurboWarp's Gamepad extension).
 //
 // Pair it like any Bluetooth device: "ESP32 Gamepad".
-// Joystick = X/Y axes, buttons 1..6 = A, B, X, Y, Select, Start.
+// Joystick = X/Y axes. Buttons use the Android gamepad layout
+// (HID 1 = A, 2 = B, 4 = X, 5 = Y, 11 = Select, 12 = Start), also fine on Windows/Linux.
 
 #include <Arduino.h>
 #include <BleGamepad.h>
@@ -12,15 +13,17 @@
 Adafruit_seesaw ss(&Wire1);
 BleGamepad bleGamepad("ESP32 Gamepad", "DIY", 100);
 
-// Gamepad QT button -> HID button number
+// Gamepad QT button -> HID button number (Android: 1 A, 2 B, 3 C, 4 X, 5 Y, 6 Z,
+// 7 L1, 8 R1, 9 L2, 10 R2, 11 Select, 12 Start)
 struct ButtonMap {
   uint8_t pin;
   uint8_t hid;
 };
 const ButtonMap BUTTONS[] = {
-  {BUTTON_A, 1}, {BUTTON_B, 2}, {BUTTON_X, 3}, {BUTTON_Y, 4}, {BUTTON_SELECT, 5}, {BUTTON_START, 6},
+  {BUTTON_A, 1}, {BUTTON_B, 2}, {BUTTON_X, 4}, {BUTTON_Y, 5}, {BUTTON_SELECT, 11}, {BUTTON_START, 12},
 };
 const uint8_t NUM_BUTTONS = sizeof(BUTTONS) / sizeof(BUTTONS[0]);
+const uint8_t HID_BUTTON_COUNT = 12;  // highest HID button number used
 
 const int16_t AXIS_MAX = 32767;
 const int DEADZONE = 40;  // raw counts around the centre (of 0..1023)
@@ -38,7 +41,7 @@ void setup() {
 
   BleGamepadConfiguration config;
   config.setAutoReport(false);
-  config.setButtonCount(NUM_BUTTONS);
+  config.setButtonCount(HID_BUTTON_COUNT);
   config.setHatSwitchCount(0);
   config.setWhichAxes(true, true, false, false, false, false, false, false);  // X, Y only
   config.setAxesMin(0);
@@ -52,7 +55,7 @@ void loop() {
 
   int rawX, rawY;
   readJoystickRaw(rawX, rawY);
-  int16_t x = toAxis(rawX), y = toAxis(rawY);
+  int16_t x = toAxis(rawX), y = toAxis(1023 - rawY);  // forward = up
   uint32_t buttons = ss.digitalReadBulk(BUTTON_MASK);
 
   // only send when something changed (small joystick noise is ignored)

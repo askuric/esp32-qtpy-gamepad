@@ -33,6 +33,7 @@ void loop() {
     // Read and send joystick data
     uint8_t x, y;
     readJoystick(x, y);
+    y = 200 - y;  // ProtoBot: forward/backward is the other way round
 
     if ((abs(x - last_x) > 3) || (abs(y - last_y) > 3)) {
       sendJoystickData(x, y);
