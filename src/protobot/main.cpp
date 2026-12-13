@@ -35,8 +35,15 @@ void loop() {
     readJoystick(x, y);
     y = 200 - y;  // ProtoBot: forward/backward is the other way round
 
-    if ((abs(x - last_x) > 3) || (abs(y - last_y) > 3)) {
+    if (playing) {
+      // replaying a recording: moving the joystick takes over again
+      if ((x != 100) || (y != 100)) stopPlayback();
+      else handlePlayback();
+    }
+
+    if (!playing && ((abs(x - last_x) > 3) || (abs(y - last_y) > 3))) {
       sendJoystickData(x, y);
+      recordJoystick(x, y);
       Serial.printf(">> Sent -> X=%d Y=%d\n", x, y);
       last_x = x;
       last_y = y;

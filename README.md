@@ -34,8 +34,10 @@ so it works with the official robot firmware.
 | Joystick | drive |
 | **Y** | speed: slow → medium → fast (eyes green / blue / red) |
 | **X** | bumper mode on/off (eyes blink 2× = on, 1× = off) |
-| **B** | draw the next shape: circle → square → triangle → figure 8 |
-| A, Start, Select | free for your own ideas |
+| **B** | draw a shape: 1 click = circle, 2 = square, 3 = triangle, 4 = figure 8 |
+| **A** | face north on/off: the robot turns to north when standing still (eyes blink 2× = on, 1× = off) |
+| **Start** | record your driving (eyes purple), press again to stop; up to 15 s |
+| **Select** | replay the recording (eyes cyan); press again or move the joystick to stop |
 
 Switch it on and it scans for a ProtoBot nearby, connects and starts at slow speed.
 If the connection drops it reconnects by itself.
@@ -138,7 +140,8 @@ pio device monitor                 # log at 115200 baud
 | `src/protobot/config.h` | ProtoBot BLE UUIDs |
 | `src/protobot/ble_controller.h` | finds and connects to the ProtoBot |
 | `src/protobot/button_commands.h` | what each button does |
-| `src/protobot/protobot_features.h` | speed, bumper mode, shapes (robot BLE packets) |
+| `src/protobot/protobot_features.h` | speed, bumper mode, face north, shapes (robot BLE packets) |
+| `src/protobot/recorder.h` | record and replay the joystick driving |
 | `examples/` | early test sketches, not built |
 
 To add your own firmware: make a folder `src/<name>/` with a `main.cpp`, include

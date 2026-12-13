@@ -25,6 +25,7 @@ const uint8_t NUM_SPEEDS = sizeof(SPEEDS) / sizeof(SPEEDS[0]);
 
 uint8_t speed_index = 0;  // start slow
 bool bumper_on = false;   // robot "FrontAvoid": stops and turns away from obstacles
+bool face_north_on = false;  // robot turns to face north while standing still
 
 void writeSettings(uint8_t r, uint8_t g, uint8_t b) {
   if (!pSettingsChar) return;
@@ -32,7 +33,7 @@ void writeSettings(uint8_t r, uint8_t g, uint8_t b) {
     1,                       // isAppConnectionReady
     0,                       // avoidOnOFF
     (uint8_t)bumper_on,      // FrontAvoidOnOFF
-    0,                       // faceNorthOnOFF
+    (uint8_t)face_north_on,  // faceNorthOnOFF
     0xFF,                    // display on
     r, g, b,
     SPEEDS[speed_index].value,
@@ -86,18 +87,33 @@ void doShape(uint8_t shape, uint8_t size) {
   Serial.printf(">> Shape started: num=%d size=%d\n", shape, size);
 }
 
-// B button: each press runs the next shape in this list
-const uint8_t SHAPE_SEQUENCE[] = {SHAPE_CIRCLE, SHAPE_SQUARE, SHAPE_TRIANGLE, SHAPE_INFINITY};
+// B button: the number of quick clicks picks the shape
+//   1 click = circle, 2 = square, 3 = triangle, 4 = figure 8
+// The shape starts once no further click comes within CLICK_WINDOW_MS.
+#define CLICK_WINDOW_MS 400
+const uint8_t SHAPE_BY_CLICKS[] = {SHAPE_CIRCLE, SHAPE_SQUARE, SHAPE_TRIANGLE, SHAPE_INFINITY};
 const char* SHAPE_NAMES[] = {"circle", "square", "triangle", "figure-8"};
-uint8_t next_shape = 0;
+const uint8_t NUM_SHAPES = sizeof(SHAPE_BY_CLICKS);
 
-void doNextShape() {
-  Serial.printf(">> Shape: %s\n", SHAPE_NAMES[next_shape]);
-  doShape(SHAPE_SEQUENCE[next_shape], SHAPE_SIZE);
-  next_shape = (next_shape + 1) % sizeof(SHAPE_SEQUENCE);
+uint8_t shape_clicks = 0;
+uint32_t last_click_ms = 0;
+
+void onShapeClick() {
+  if (shape_clicks > 0 && (millis() - last_click_ms) < 60) return;  // ignore button bounce
+  if (shape_clicks < NUM_SHAPES) shape_clicks++;
+  last_click_ms = millis();
 }
 
-// ============ BUMPER ============
+// Call from loop(): starts the shape once the clicks are finished
+void handleShapeClicks() {
+  if (shape_clicks == 0 || (millis() - last_click_ms) < CLICK_WINDOW_MS) return;
+  uint8_t i = shape_clicks - 1;
+  shape_clicks = 0;
+  Serial.printf(">> Shape: %s (%d click%s)\n", SHAPE_NAMES[i], i + 1, i ? "s" : "");
+  doShape(SHAPE_BY_CLICKS[i], SHAPE_SIZE);
+}
+
+// ============ BUMPER / FACE NORTH ============
 void blinkEyes(uint8_t times) {
   const SpeedLevel& s = SPEEDS[speed_index];
   for (uint8_t i = 0; i < times; i++) {
@@ -112,6 +128,13 @@ void toggleBumper() {
   bumper_on = !bumper_on;
   Serial.printf(">> Bumper %s\n", bumper_on ? "ON" : "OFF");
   blinkEyes(bumper_on ? 2 : 1);
+  applySpeed();
+}
+
+void toggleFaceNorth() {
+  face_north_on = !face_north_on;
+  Serial.printf(">> Face north %s\n", face_north_on ? "ON" : "OFF");
+  blinkEyes(face_north_on ? 2 : 1);
   applySpeed();
 }
 

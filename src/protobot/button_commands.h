@@ -42,13 +42,15 @@ bool wasJustPressed(bool current, bool last) {
 }
 
 #include "protobot_features.h"
+#include "recorder.h"
 
 void handleButtonCommands() {
   uint32_t buttons = ss.digitalReadBulk(BUTTON_MASK);
   updateButtonStates(buttons);
 
-  // B: next shape (circle -> square -> triangle -> figure-8)
-  if (wasJustPressed(button_state.B_pressed, button_state.B_last)) doNextShape();
+  // B: shapes by number of clicks (1 circle, 2 square, 3 triangle, 4 figure-8)
+  if (wasJustPressed(button_state.B_pressed, button_state.B_last)) onShapeClick();
+  handleShapeClicks();
 
   // X: bumper mode on/off (eyes blink 2x = on, 1x = off)
   if (wasJustPressed(button_state.X_pressed, button_state.X_last)) toggleBumper();
@@ -56,7 +58,13 @@ void handleButtonCommands() {
   // Y: speed (eyes: green = slow, blue = medium, red = fast)
   if (wasJustPressed(button_state.Y_pressed, button_state.Y_last)) cycleSpeed();
 
-  // A, START, SELECT: unused for now
+  // A: face north on/off (eyes blink 2x = on, 1x = off)
+  if (wasJustPressed(button_state.A_pressed, button_state.A_last)) toggleFaceNorth();
+
+  // START: record the joystick on/off, SELECT: play the recording
+  if (wasJustPressed(button_state.START_pressed, button_state.START_last)) onRecordButton();
+  if (wasJustPressed(button_state.SELECT_pressed, button_state.SELECT_last)) onPlayButton();
+  handleRecordTimeout();
 }
 
 #endif
