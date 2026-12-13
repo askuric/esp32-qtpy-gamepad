@@ -135,3 +135,7 @@ pio device monitor                 # log at 115200 baud
 To add your own firmware: make a folder `src/<name>/` with a `main.cpp`, include
 `gamepad_controller.h`, and add an `[env:<name>]` with `build_src_filter = +<<name>/>`
 to `platformio.ini`.
+
+## License
+
+MIT, see [LICENSE](LICENSE). This covers the code and the hardware files.
